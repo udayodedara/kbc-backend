@@ -84,6 +84,8 @@ model Category {
   // Relations
   user      User       @relation(fields: [creatorId], references: [id])
   questions Question[]
+
+  @@map("categories")
 }
 
 enum UserType {
