@@ -1,0 +1,92 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  firstName String
+  lastName  String
+  password  String
+  email     String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDelete  Boolean  @default(false)
+  role      UserType @default(USER)
+
+  createdQuestions  Question[]
+  createdOptions    Option[]
+  createdCategories Category[]
+
+  @@map("users")
+}
+
+model Question {
+  id        Int      @id @default(autoincrement())
+  title     String
+  answer    String
+  level     Int
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDelete  Boolean  @default(false)
+
+  // Foreign keys
+  creatorId  Int
+  categoryId Int?
+
+  // Relations
+  options  Option[]  @relation("options")
+  category Category? @relation(fields: [categoryId], references: [id])
+  user     User      @relation(fields: [creatorId], references: [id])
+
+  @@map("questions")
+}
+
+model Option {
+  id        Int      @id @default(autoincrement())
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDelete  Boolean  @default(false)
+
+  // Foreign keys
+  questionId Int
+  creatorId  Int
+
+  // Relation
+  question Question @relation("options", fields: [questionId], references: [id])
+  user     User     @relation(fields: [creatorId], references: [id])
+
+  @@map("options")
+}
+
+model Category {
+  id        Int      @id @default(autoincrement())
+  name      String   @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  isDelete  Boolean  @default(false)
+
+  // Foreign keys
+  creatorId Int
+
+  // Relations
+  user      User       @relation(fields: [creatorId], references: [id])
+  questions Question[]
+}
+
+enum UserType {
+  USER
+  ADMIN
+}
